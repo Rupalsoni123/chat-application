@@ -1,0 +1,32 @@
+[project]
+name = "aws-mcp-server"
+version = "0.1.0"
+description = "MCP server for AWS services integration with ChatGPT-like UI"
+readme = "README.md"
+requires-python = ">=3.10.5"
+dependencies = [
+    "mcp>=1.27.0",
+    "boto3>=1.35.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "python-dotenv>=1.0.0",
+    "httpx>=0.27.0",
+    "openai>=1.50.0",
+    "anthropic>=0.40.0",
+    "jinja2>=3.1.0",
+    "aiofiles>=24.1.0",
+    "websockets>=13.0",
+    "python-multipart>=0.0.9",
+]
+
+[[project.authors]]
+name = "rupal711"
+email = "rupal.soni@scrambleid.com"
+
+[build-system]
+requires = [ "uv_build>=0.11.5,<0.12.0",]
+build-backend = "uv_build"
+
+[project.scripts]
+aws-mcp-server = "aws_mcp_server:main"
+aws-chat-app = "aws_mcp_server.app:main"

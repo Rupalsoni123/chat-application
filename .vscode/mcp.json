@@ -1,0 +1,9 @@
+{
+    "servers": {
+        "aws-mcp-server": {
+            "type": "stdio",
+            "command": "uv",
+            "args": ["run", "aws-mcp-server"]
+        }
+    }
+}
