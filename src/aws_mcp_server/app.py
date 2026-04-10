@@ -72,7 +72,7 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     message: str
     conversation_id: Optional[str] = None
-    model: str = "gpt-4"  # or "claude-3-sonnet"
+    model: str = "gemini-2.5-flash"
     stream: bool = False
 
 
@@ -396,7 +396,23 @@ Format large data outputs in a readable way using markdown tables or bullet poin
     
     for _ in range(max_iterations):
         # Send message
-        response = await asyncio.to_thread(chat.send_message, last_message)
+        try:
+            response = await asyncio.to_thread(chat.send_message, last_message)
+        except Exception as e:
+            error_message = str(e)
+            normalized_error = error_message.upper()
+
+            if "API_KEY_INVALID" in normalized_error or "API KEY EXPIRED" in normalized_error:
+                raise HTTPException(
+                    status_code=401,
+                    detail="Gemini API key is invalid or expired. Update GEMINI_API_KEY in .env, then restart the app or recreate the Docker container."
+                ) from e
+
+            raise HTTPException(
+                status_code=500,
+                detail=f"Gemini request failed: {error_message}"
+            ) from e
+
         response_text = response.text
         
         # Check if the response contains a tool call
@@ -654,7 +670,7 @@ async def chat(request: Request, chat_request: ChatRequest):
                 chat_request.stream
             )
         else:
-            response_text, tools_used = await chat_with_openai(
+            response_text, tools_used = await chat_with_gemini(
                 conversations[conversation_id],
                 tools,
                 chat_request.stream
@@ -1846,9 +1862,9 @@ def get_chat_html(user: Dict[str, Any] = None):
         </div>
         <div class="sidebar-footer">
             <select class="model-selector" id="modelSelector">
+                <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash</option>
                 <option value="gpt-4o">GPT-4o</option>
                 <option value="gpt-4">GPT-4 Turbo</option>
-                <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
                 <option value="claude-3-sonnet">Claude 3 Sonnet</option>
             </select>
             <div class="user-profile">
@@ -2150,7 +2166,8 @@ def main():
     ║  Open http://localhost:{args.port} in your browser          ║
     ║                                                          ║
     ║  Make sure to set environment variables:                 ║
-    ║  - OPENAI_API_KEY (for GPT-4)                           ║
+    ║  - GEMINI_API_KEY (for Gemini 2.5 Flash)               ║
+    ║  - OPENAI_API_KEY (optional, for GPT-4)                ║
     ║  - ANTHROPIC_API_KEY (for Claude)                       ║
     ║  - AWS_ACCESS_KEY_ID                                    ║
     ║  - AWS_SECRET_ACCESS_KEY                                ║
